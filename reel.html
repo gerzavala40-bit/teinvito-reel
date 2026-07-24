@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, initial-scale=1" />
+<title>Te Invito - Reel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,600&family=Poppins:wght@300;400;500;600;700;800&family=Great+Vibes&display=swap" rel="stylesheet">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html,body { width:1080px; height:1920px; overflow:hidden; background:#000; }
+  #stage{
+    position:relative; width:1080px; height:1920px; overflow:hidden;
+    font-family:'Poppins',sans-serif; color:#fff;
+    background:radial-gradient(1200px 900px at 50% 20%, #2a1e3d 0%, #180f26 45%, #0b0713 100%);
+  }
+  /* floating gold particles */
+  .particle{ position:absolute; border-radius:50%; background:radial-gradient(circle,#f6d98a,#c79a3a); opacity:.0; filter:blur(.3px); }
+  .grain{ position:absolute; inset:0; pointer-events:none; opacity:.05;
+    background-image:radial-gradient(#fff 1px, transparent 1px); background-size:4px 4px; }
+
+  .scene{ position:absolute; inset:0; opacity:0; }
+
+  /* ---------- Phone mockup ---------- */
+  .phone{
+    position:absolute; left:50%; top:50%; width:520px; height:1080px;
+    transform:translate(-50%,-50%); border-radius:70px;
+    background:#0c0c10; border:14px solid #17171d;
+    box-shadow:0 40px 120px rgba(0,0,0,.65), 0 0 0 2px rgba(246,217,138,.15);
+    overflow:hidden;
+  }
+  .notch{ position:absolute; top:22px; left:50%; transform:translateX(-50%); width:150px; height:34px; background:#000; border-radius:20px; z-index:20; }
+  .screen{ position:absolute; inset:0; border-radius:56px; overflow:hidden; }
+
+  /* WhatsApp chat */
+  .wa{ position:absolute; inset:0; background:#0b141a; display:flex; flex-direction:column; }
+  .wa-top{ background:#1f2c34; padding:60px 26px 18px; display:flex; align-items:center; gap:16px; }
+  .wa-av{ width:64px; height:64px; border-radius:50%; background:linear-gradient(135deg,#f6d98a,#b07fd6); }
+  .wa-name{ font-weight:600; font-size:30px; } .wa-sub{ font-size:20px; color:#8fa3ad; }
+  .wa-body{ flex:1; padding:24px 22px; background:#0b141a;
+    background-image:linear-gradient(rgba(11,20,26,.9),rgba(11,20,26,.9)); }
+  .bubble{ max-width:78%; margin:16px 0 16px auto; background:#005c4b; border-radius:20px 20px 6px 20px; padding:18px 20px; box-shadow:0 4px 12px rgba(0,0,0,.3); }
+  .bubble .txt{ font-size:26px; line-height:1.35; }
+  .link-card{ margin-top:14px; background:#0b3b31; border-radius:14px; overflow:hidden; }
+  .link-thumb{ height:150px; background:linear-gradient(135deg,#7b3fa0,#c79a3a); display:flex; align-items:center; justify-content:center; }
+  .link-thumb span{ font-family:'Great Vibes',cursive; font-size:54px; color:#fff; text-shadow:0 2px 10px rgba(0,0,0,.4); }
+  .link-meta{ padding:14px 16px; } .link-meta .t{ font-size:24px; font-weight:600; } .link-meta .u{ font-size:20px; color:#8fd0c0; margin-top:4px; }
+  .wa-time{ font-size:18px; color:#a7c4bc; text-align:right; margin-top:8px; }
+
+  /* Invitation cover */
+  .inv{ position:absolute; inset:0; overflow:hidden; background:linear-gradient(160deg,#1a1030,#2b1840 60%,#3a1f52);}
+  .inv-glow{ position:absolute; width:700px; height:700px; left:-120px; top:-160px; background:radial-gradient(circle,rgba(246,217,138,.35),transparent 60%); }
+  .inv-inner{ position:absolute; inset:36px; border:2px solid rgba(246,217,138,.5); border-radius:26px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:30px; }
+  .inv-kicker{ letter-spacing:8px; font-size:22px; color:#f6d98a; text-transform:uppercase; }
+  .inv-names{ font-family:'Great Vibes',cursive; font-size:96px; line-height:1; margin:18px 0; color:#fff; text-shadow:0 4px 24px rgba(0,0,0,.4); }
+  .inv-amp{ font-family:'Playfair Display',serif; font-style:italic; font-size:40px; color:#f6d98a; margin:6px 0; }
+  .inv-date{ margin-top:22px; font-size:26px; letter-spacing:4px; color:#e9e3f5; }
+  .inv-note{ position:absolute; top:26px; right:30px; font-size:40px; }
+  .cd{ display:flex; gap:14px; margin-top:34px; }
+  .cd .box{ background:rgba(255,255,255,.08); border:1px solid rgba(246,217,138,.35); border-radius:14px; width:92px; padding:14px 0; }
+  .cd .num{ font-family:'Playfair Display',serif; font-size:44px; color:#fff; } .cd .lbl{ font-size:16px; color:#c9bfe0; letter-spacing:1px; }
+
+  /* ---------- Text overlays ---------- */
+  .ovl{ position:absolute; left:0; right:0; text-align:center; padding:0 70px; }
+  .kicker{ display:inline-block; background:linear-gradient(90deg,#f6d98a,#e8b34a); color:#2a1c05; font-weight:700; font-size:30px; padding:12px 26px; border-radius:100px; letter-spacing:1px; box-shadow:0 10px 30px rgba(246,217,138,.35); }
+  .headline{ font-family:'Playfair Display',serif; font-weight:700; font-size:82px; line-height:1.05; text-shadow:0 6px 30px rgba(0,0,0,.5); }
+  .sub{ font-size:36px; color:#e7e0f4; font-weight:300; }
+
+  /* ---------- Feature cards ---------- */
+  .feat{ position:absolute; left:50%; transform:translateX(-50%); width:820px; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.12); backdrop-filter:blur(8px); border-radius:28px; padding:34px 40px; display:flex; align-items:center; gap:30px; box-shadow:0 30px 80px rgba(0,0,0,.45); }
+  .feat .ic{ width:110px; height:110px; border-radius:24px; display:flex; align-items:center; justify-content:center; font-size:58px; background:linear-gradient(135deg,rgba(246,217,138,.25),rgba(176,127,214,.25)); border:1px solid rgba(246,217,138,.3); flex:0 0 auto; }
+  .feat .tt{ font-size:44px; font-weight:700; } .feat .dd{ font-size:28px; color:#cfc6e6; font-weight:300; margin-top:6px; }
+
+  /* ---------- Party cam ---------- */
+  .pc-screen{ position:absolute; left:50%; top:640px; transform:translate(-50%,-50%); width:860px; height:560px; background:#0d0a17; border:14px solid #1c1830; border-radius:24px; box-shadow:0 40px 100px rgba(0,0,0,.6); overflow:hidden; }
+  .pc-screen .hd{ position:absolute; top:20px; left:0; right:0; text-align:center; font-family:'Playfair Display',serif; font-size:36px; color:#f6d98a; }
+  .polaroid{ position:absolute; width:210px; background:#fff; padding:14px 14px 46px; border-radius:6px; box-shadow:0 18px 40px rgba(0,0,0,.5); }
+  .polaroid .pic{ width:100%; height:210px; border-radius:3px; } .polaroid .cap{ position:absolute; bottom:12px; left:0; right:0; text-align:center; font-family:'Great Vibes',cursive; color:#333; font-size:26px; }
+  .qr-wrap{ position:absolute; left:50%; top:1180px; transform:translateX(-50%); text-align:center; }
+  .qr{ width:230px; height:230px; background:#fff; border-radius:22px; padding:22px; display:inline-block; box-shadow:0 20px 60px rgba(0,0,0,.5); }
+  .qr svg{ display:block; }
+
+  /* ---------- CTA / logo ---------- */
+  .logo{ text-align:center; }
+  .logo .mark{ font-family:'Great Vibes',cursive; font-size:150px; background:linear-gradient(135deg,#f6d98a,#e8b34a,#fff);-webkit-background-clip:text; background-clip:text; color:transparent; line-height:1; }
+  .logo .sub{ letter-spacing:10px; font-size:30px; color:#e7e0f4; text-transform:uppercase; margin-top:6px; }
+  .pill{ display:inline-block; margin-top:40px; font-size:40px; font-weight:600; padding:22px 46px; border-radius:100px; background:linear-gradient(90deg,#f6d98a,#e8b34a); color:#2a1c05; box-shadow:0 16px 46px rgba(246,217,138,.4); }
+  .url{ margin-top:34px; font-size:44px; font-weight:600; color:#fff; }
+  .bio{ margin-top:14px; font-size:30px; color:#cfc6e6; }
+  .off{ position:absolute; top:120px; left:50%; transform:translateX(-50%); background:#e23744; color:#fff; font-weight:700; font-size:34px; padding:16px 34px; border-radius:100px; box-shadow:0 12px 34px rgba(226,55,68,.5); }
+
+  /* finger */
+  .finger{ position:absolute; width:120px; height:120px; z-index:40; filter:drop-shadow(0 10px 20px rgba(0,0,0,.5)); }
+  .tap-ring{ position:absolute; border:6px solid rgba(246,217,138,.8); border-radius:50%; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="grain"></div>
+  <div id="particles"></div>
+
+  <!-- SCENE A: HOOK / WhatsApp -->
+  <div class="scene" id="sA">
+    <div class="phone" id="phoneA">
+      <div class="notch"></div>
+      <div class="screen">
+        <div class="wa">
+          <div class="wa-top"><div class="wa-av"></div><div><div class="wa-name">Grupo Fiesta 🎉</div><div class="wa-sub">Vale, Martín, +38</div></div></div>
+          <div class="wa-body">
+            <div class="bubble" id="bubbleA">
+              <div class="txt">¡Están todos invitados! 💌</div>
+              <div class="link-card">
+                <div class="link-thumb"><span>Vale &amp; Martín</span></div>
+                <div class="link-meta"><div class="t">Nuestra Boda · 15 Nov</div><div class="u">teinvitoapp.com.ar</div></div>
+              </div>
+              <div class="wa-time">21:04 <svg width="34" height="18" viewBox="0 0 34 18" style="vertical-align:middle"><path d="M2 9l5 5 11-12" fill="none" stroke="#53bdeb" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M13 14l1.6 1.6 11-12" fill="none" stroke="#53bdeb" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <svg class="finger" id="fingerA" viewBox="0 0 100 100"><g><path d="M40 8c-5 0-9 4-9 9v34l-8-6c-4-3-10-2-12 3-1 3 0 6 2 8l20 22c4 5 10 8 17 8h10c9 0 16-7 16-16V37c0-5-4-9-9-9-1 0-3 0-4 1 0-5-4-8-9-8-1 0-3 0-4 1-1-4-5-7-9-7-1 0-2 0-3 .3V17c0-5-4-9-9-9z" fill="#f2c9a0" stroke="#c98f63" stroke-width="2"/></g></svg>
+    <div class="tap-ring" id="ringA"></div>
+    <div class="ovl" id="ovlA" style="top:150px;">
+      <span class="kicker">POV: mandás la invitación</span>
+      <div class="headline" style="margin-top:24px;">y todos<br>quedan 😍</div>
+    </div>
+  </div>
+
+  <!-- SCENE B: INVITATION OPENS -->
+  <div class="scene" id="sB">
+    <div class="phone" id="phoneB">
+      <div class="notch"></div>
+      <div class="screen">
+        <div class="inv">
+          <div class="inv-glow"></div>
+          <div class="inv-note" id="noteB">🎵</div>
+          <div class="inv-inner">
+            <div class="inv-kicker">Nos casamos</div>
+            <div class="inv-names">Vale<span class="inv-amp"><br>&amp;<br></span>Martín</div>
+            <div class="inv-date">15 · 11 · 2026</div>
+            <div class="cd" id="cdB">
+              <div class="box"><div class="num">128</div><div class="lbl">DÍAS</div></div>
+              <div class="box"><div class="num">06</div><div class="lbl">HS</div></div>
+              <div class="box"><div class="num">42</div><div class="lbl">MIN</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="ovl" id="ovlB" style="bottom:180px;">
+      <div class="headline" style="font-size:66px;">Se abre y<br>suena su canción 🎵</div>
+    </div>
+  </div>
+
+  <!-- SCENE C: FEATURES -->
+  <div class="scene" id="sC">
+    <div class="ovl" id="ovlC" style="top:170px;">
+      <span class="kicker">Todo incluido</span>
+      <div class="headline" style="margin-top:22px; font-size:70px;">Tu invitación<br>tiene todo</div>
+    </div>
+    <div class="feat" id="f1" style="top:560px;"><div class="ic">⏱️</div><div><div class="tt">Cuenta regresiva</div><div class="dd">En vivo desde que abren el link</div></div></div>
+    <div class="feat" id="f2" style="top:770px;"><div class="ic">📍</div><div><div class="tt">Mapa integrado</div><div class="dd">Google Maps, un toque y llegan</div></div></div>
+    <div class="feat" id="f3" style="top:980px;"><div class="ic">✅</div><div><div class="tt">Confirmación RSVP</div><div class="dd">Lista de invitados en tiempo real</div></div></div>
+    <div class="feat" id="f4" style="top:1190px;"><div class="ic">🎁</div><div><div class="tt">Regalos + música</div><div class="dd">Alias/CBU y galería de fotos</div></div></div>
+  </div>
+
+  <!-- SCENE D: PARTY CAM -->
+  <div class="scene" id="sD">
+    <div class="ovl" id="ovlD" style="top:150px;">
+      <span class="kicker">Nuevo · Party Cam</span>
+    </div>
+    <div class="pc-screen">
+      <div class="hd">📸 En la fiesta, en vivo</div>
+      <div class="polaroid" id="p1" style="left:40px; top:90px; transform:rotate(-8deg);"><div class="pic" style="background:linear-gradient(135deg,#f6a5c0,#f6d98a);"></div><div class="cap">Los novios ♥</div></div>
+      <div class="polaroid" id="p2" style="left:320px; top:60px; transform:rotate(5deg);"><div class="pic" style="background:linear-gradient(135deg,#8ec5fc,#e0c3fc);"></div><div class="cap">¡Amigos!</div></div>
+      <div class="polaroid" id="p3" style="left:600px; top:110px; transform:rotate(-4deg);"><div class="pic" style="background:linear-gradient(135deg,#84fab0,#8fd3f4);"></div><div class="cap">Mesa 4</div></div>
+      <div class="polaroid" id="p4" style="left:180px; top:260px; transform:rotate(7deg);"><div class="pic" style="background:linear-gradient(135deg,#fbc2eb,#a6c1ee);"></div><div class="cap">Bailando</div></div>
+      <div class="polaroid" id="p5" style="left:470px; top:280px; transform:rotate(-6deg);"><div class="pic" style="background:linear-gradient(135deg,#fddb92,#d1fdff);"></div><div class="cap">Brindis 🥂</div></div>
+    </div>
+    <div class="qr-wrap" id="qrWrap">
+      <div class="qr" id="qrBox"></div>
+      <div class="headline" style="font-size:52px; margin-top:26px;">Escaneás y subís<br>fotos al instante 🤯</div>
+      <div class="sub" style="margin-top:10px;">Sin apps · directo del navegador</div>
+    </div>
+  </div>
+
+  <!-- SCENE E: CTA -->
+  <div class="scene" id="sE">
+    <div class="off" id="offE">🔥 30% OFF por transferencia</div>
+    <div class="ovl" id="logoE" style="top:640px;">
+      <div class="logo"><div class="mark">Te Invito</div><div class="sub">Invitaciones Digitales</div></div>
+    </div>
+    <div class="ovl" id="ctaE" style="top:1080px;">
+      <span class="pill">En 24 hs la tenés lista ✨</span>
+      <div class="url">teinvitoapp.com.ar</div>
+      <div class="bio">📲 Link en la bio</div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ---------- helpers ----------
+const S = id => document.getElementById(id);
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const easeOut=t=>1-Math.pow(1-t,3);
+const easeInOut=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const backOut=t=>{const c1=1.70158,c3=c1+1;return 1+c3*Math.pow(t-1,3)+c1*Math.pow(t-1,2);};
+// map local time within [s,e] to 0..1
+const seg=(t,s,e)=>clamp((t-s)/(e-s));
+// fade helper for a scene: fade in [s,s+fi], hold, fade out [e-fo,e]
+function sceneAlpha(t,s,e,fi=350,fo=350){
+  if(t<s||t>e) return 0;
+  if(t<s+fi) return easeOut((t-s)/fi);
+  if(t>e-fo) return easeOut((e-t)/fo);
+  return 1;
+}
+
+// ---------- particles ----------
+const P=[];
+(function(){
+  const box=S('particles');
+  for(let i=0;i<26;i++){
+    const d=document.createElement('div'); d.className='particle';
+    const sz=lerp(4,14,Math.random());
+    d.style.width=sz+'px'; d.style.height=sz+'px';
+    const x=Math.random()*1080, y=Math.random()*1920;
+    P.push({el:d,x,y,sp:lerp(6,20,Math.random),amp:lerp(20,80,Math.random()),ph:Math.random()*6.28,base:lerp(.15,.5,Math.random())});
+    box.appendChild(d);
+  }
+})();
+
+// QR (decorative, deterministic pattern)
+(function(){
+  const N=13, cell=186/N; let r='';
+  // pseudo pattern
+  const seedGrid=[];
+  for(let y=0;y<N;y++){seedGrid[y]=[];for(let x=0;x<N;x++){seedGrid[y][x]=((x*7+y*13+x*y*3)%5===0)?1:0;}}
+  // finder patterns corners
+  function finder(gx,gy){for(let y=0;y<7;y++)for(let x=0;x<7;x++){const edge=(x===0||x===6||y===0||y===6);const core=(x>=2&&x<=4&&y>=2&&y<=4);seedGrid[gy+y][gx+x]=(edge||core)?1:0;}}
+  finder(0,0);finder(0,N-7);finder(N-7,0);
+  let rects='';
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){if(seedGrid[y][x])rects+=`<rect x="${x*cell}" y="${y*cell}" width="${cell}" height="${cell}"/>`;}
+  S('qrBox').innerHTML=`<svg width="186" height="186" viewBox="0 0 186 186"><rect width="186" height="186" fill="#fff"/><g fill="#14101f">${rects}</g></svg>`;
+})();
+
+// ---------- master timeline ----------
+const T = {
+  A:[0,3200], B:[3200,7000], C:[7000,11400], D:[11400,15000], E:[15000,18400]
+};
+const DURATION = 18400;
+
+function setScene(id,a){ const el=S(id); el.style.opacity=a; el.style.display = a>0.001?'block':'none'; }
+
+function seek(t){
+  t=clamp(t,0,DURATION);
+  // particles float
+  for(const p of P){
+    const yy=p.y + Math.sin(t/1000*1.2 + p.ph)*p.amp*0.4;
+    const xx=p.x + Math.cos(t/1000*0.8 + p.ph)*p.amp*0.25;
+    p.el.style.transform=`translate(${xx-p.x}px,${yy-p.y}px)`;
+    p.el.style.left=p.x+'px'; p.el.style.top=p.y+'px';
+    p.el.style.opacity=(p.base*(0.6+0.4*Math.sin(t/700+p.ph))).toFixed(3);
+  }
+
+  // SCENE A
+  {
+    const [s,e]=T.A; const a=sceneAlpha(t,s,e);
+    setScene('sA',a);
+    if(a>0){
+      const l=t-s;
+      // phone slides up subtly + slow zoom
+      const p=seg(l,0,700);
+      S('phoneA').style.transform=`translate(-50%,${lerp(60,-50,easeOut(p))}px) scale(${lerp(.9,1,easeOut(p))})`;
+      // finger moves toward link card then taps at ~1600ms
+      const fp=seg(l,600,1500);
+      const fx=lerp(760,600,easeInOut(fp));
+      const fy=lerp(1500,980,easeInOut(fp));
+      S('fingerA').style.left=fx+'px'; S('fingerA').style.top=fy+'px';
+      S('fingerA').style.opacity=clamp(seg(l,600,800));
+      // tap press
+      const tap=Math.sin(clamp((l-1500)/160,0,1)*Math.PI); // one bump
+      S('fingerA').style.transform=`scale(${1-0.12*tap})`;
+      // ring pulse on tap
+      const rp=seg(l,1550,2100);
+      const ring=S('ringA');
+      if(l>1520){ ring.style.opacity=(1-rp); const rs=lerp(20,220,easeOut(rp)); ring.style.width=rs+'px'; ring.style.height=rs+'px'; ring.style.left=(fx+30-rs/2)+'px'; ring.style.top=(fy+10-rs/2)+'px'; }
+      else ring.style.opacity=0;
+      // overlay text slide-in
+      const op=seg(l,300,900);
+      S('ovlA').style.transform=`translateY(${lerp(40,0,easeOut(op))}px)`;
+      S('ovlA').style.opacity=easeOut(op);
+    }
+  }
+
+  // SCENE B
+  {
+    const [s,e]=T.B; const a=sceneAlpha(t,s,e);
+    setScene('sB',a);
+    if(a>0){
+      const l=t-s;
+      const p=seg(l,0,800);
+      S('phoneB').style.transform=`translate(-50%,-50%) scale(${lerp(1.08,1,easeOut(p))})`;
+      // music note bounce
+      const nb=Math.sin(l/400);
+      S('noteB').style.transform=`translateY(${nb*8}px) rotate(${nb*8}deg)`;
+      S('noteB').style.opacity=clamp(seg(l,200,600));
+      // countdown pop
+      const cp=backOut(seg(l,500,1200));
+      S('cdB').style.transform=`scale(${clamp(cp,0,1)})`;
+      S('cdB').style.opacity=clamp(seg(l,500,900));
+      // overlay
+      const op=seg(l,700,1300);
+      S('ovlB').style.opacity=easeOut(op);
+      S('ovlB').style.transform=`translateY(${lerp(30,0,easeOut(op))}px)`;
+    }
+  }
+
+  // SCENE C
+  {
+    const [s,e]=T.C; const a=sceneAlpha(t,s,e);
+    setScene('sC',a);
+    if(a>0){
+      const l=t-s;
+      const op=seg(l,150,750);
+      S('ovlC').style.opacity=easeOut(op);
+      S('ovlC').style.transform=`translateY(${lerp(-30,0,easeOut(op))}px)`;
+      const cards=['f1','f2','f3','f4'];
+      cards.forEach((id,i)=>{
+        const start=650+i*450;
+        const pr=seg(l,start,start+650);
+        const el=S(id);
+        el.style.opacity=easeOut(pr);
+        el.style.transform=`translateX(-50%) translateX(${lerp(120,0,easeOut(pr))}px) scale(${lerp(.92,1,easeOut(pr))})`;
+      });
+    }
+  }
+
+  // SCENE D
+  {
+    const [s,e]=T.D; const a=sceneAlpha(t,s,e);
+    setScene('sD',a);
+    if(a>0){
+      const l=t-s;
+      S('ovlD').style.opacity=easeOut(seg(l,100,600));
+      const pol=['p1','p2','p3','p4','p5'];
+      const rots=[-8,5,-4,7,-6];
+      pol.forEach((id,i)=>{
+        const start=400+i*330;
+        const pr=backOut(clamp(seg(l,start,start+520)));
+        const el=S(id);
+        el.style.opacity=clamp(seg(l,start,start+300));
+        el.style.transform=`rotate(${rots[i]}deg) scale(${clamp(pr,0,1.05)})`;
+      });
+      // qr appears + gentle pulse
+      const qp=seg(l,1500,2100);
+      const qw=S('qrWrap');
+      qw.style.opacity=easeOut(qp);
+      const pulse=1+0.04*Math.sin(l/300);
+      qw.style.transform=`translateX(-50%) translateY(${lerp(40,0,easeOut(qp))}px)`;
+      S('qrBox').style.transform=`scale(${qp<1?lerp(.6,1,backOut(qp)):pulse})`;
+    }
+  }
+
+  // SCENE E
+  {
+    const [s,e]=T.E; const a=sceneAlpha(t,s,e,400,300);
+    setScene('sE',a);
+    if(a>0){
+      const l=t-s;
+      const lp=backOut(clamp(seg(l,200,1100)));
+      S('logoE').style.opacity=clamp(seg(l,200,800));
+      S('logoE').style.transform=`scale(${clamp(lp,0,1)})`;
+      const cp=seg(l,900,1500);
+      S('ctaE').style.opacity=easeOut(cp);
+      S('ctaE').style.transform=`translateY(${lerp(40,0,easeOut(cp))}px)`;
+      const offp=seg(l,1300,1800);
+      S('offE').style.opacity=easeOut(offp);
+      S('offE').style.transform=`translateX(-50%) translateY(${lerp(-30,0,easeOut(offp))}px) rotate(${lerp(-6,-3,easeOut(offp))}deg)`;
+    }
+  }
+}
+window.seek=seek;
+window.DURATION=DURATION;
+// default preview frame
+seek(3400);
+</script>
+</body>
+</html>
